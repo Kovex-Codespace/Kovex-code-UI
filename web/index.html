@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kovex Code — マルチエージェント司令室</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">K</div>
+  <div>
+    <h1>Kovex Code</h1>
+    <p>設定ゼロですぐ使える、マルチエージェント司令室GUI</p>
+  </div>
+  <div class="phase">Phase 1 MVP</div>
+</header>
+
+<main>
+  <!-- 左: チーム編成 -->
+  <section class="panel" id="team">
+    <h2>チーム編成</h2>
+    <p class="hint">役割ごとにモデルを差し替えられます。編成は初心者でもできます。</p>
+
+    <div class="agent" data-role="planner">
+      <div class="agent-head"><span class="badge plan">計画</span>
+        <input class="name" value="プランナー" aria-label="名前"></div>
+      <label>モデルソース
+        <select class="source">
+          <option value="demo" selected>デモ（キー不要）</option>
+          <option value="local">ローカルAI（Ollama・無料）</option>
+          <option value="byok">BYOK（個人APIキー）</option>
+          <option value="official" disabled>公式 Kovex AI（Phase 3）</option>
+          <option value="cloud" disabled>Cloud（Phase 3）</option>
+        </select>
+      </label>
+      <label>モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
+      <label>接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
+      <label>APIキー（BYOKのみ・保存しません）
+        <input class="key" type="password" autocomplete="off" placeholder="sk-..."></label>
+    </div>
+
+    <div class="agent" data-role="coder">
+      <div class="agent-head"><span class="badge code">実装</span>
+        <input class="name" value="コーダー" aria-label="名前"></div>
+      <label>モデルソース
+        <select class="source">
+          <option value="demo" selected>デモ（キー不要）</option>
+          <option value="local">ローカルAI（Ollama・無料）</option>
+          <option value="byok">BYOK（個人APIキー）</option>
+          <option value="official" disabled>公式 Kovex AI（Phase 3）</option>
+          <option value="cloud" disabled>Cloud（Phase 3）</option>
+        </select>
+      </label>
+      <label>モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
+      <label>接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
+      <label>APIキー（BYOKのみ・保存しません）
+        <input class="key" type="password" autocomplete="off" placeholder="sk-..."></label>
+    </div>
+
+    <div class="note" id="ollama">Ollamaを検出中…</div>
+  </section>
+
+  <!-- 中央: タイムライン -->
+  <section class="panel" id="center">
+    <h2>司令室タイムライン</h2>
+    <div id="timeline">
+      <div class="msg system"><div class="meta">司令室</div>
+        <div class="body">ようこそ。左でチームを編成して、下にタスクを書いてください。
+ファイルの書き込みは、必ずあなたの承認後に行います。</div></div>
+    </div>
+    <div id="approval"></div>
+    <form id="task-form">
+      <textarea id="task" rows="3" placeholder="例: 自己紹介ページの文章を作って"></textarea>
+      <button type="submit" id="run">会議を始める</button>
+    </form>
+  </section>
+
+  <!-- 右: 安全・予算 -->
+  <section class="panel" id="safety">
+    <h2>安全・予算管理</h2>
+    <label class="budget">タスクごとの予算上限
+      <span id="budget-label">4,000 トークン</span>
+      <input type="range" id="budget" min="500" max="20000" step="500" value="4000">
+    </label>
+    <div class="note" id="usage">使用量（推定）: —</div>
+
+    <h3>作業フォルダ</h3>
+    <div class="note mono" id="workspace">確認中…</div>
+    <p class="hint">このフォルダの外には書き込めません。</p>
+
+    <h3>変更ファイル</h3>
+    <ul id="changed"><li class="hint">まだありません</li></ul>
+
+    <h3>料金</h3>
+    <p class="hint">無料枠は広告なし。共通Proは月980円（予定）で、
+    Kovexの全製品を1つの月額で使える形を目指しています。</p>
+  </section>
+</main>
+
+<footer>Kovex Code Phase 1 — 無保証・自己責任でご利用ください。APIキーはこのPCの外に保存されません。</footer>
+<script src="app.js"></script>
+</body>
+</html>
