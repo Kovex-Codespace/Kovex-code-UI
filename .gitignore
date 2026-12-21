@@ -1,7 +1,0 @@
-/kovex-code
-/kovex-code.exe
-*.log
-.env
-.env.*
-!.env.example
-workspace-demo/kovex-output.md
