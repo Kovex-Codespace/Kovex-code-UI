@@ -13,10 +13,42 @@
     <h1>Kovex Code</h1>
     <p>設定ゼロですぐ使える、マルチエージェント司令室GUI</p>
   </div>
-  <div class="phase">Phase 1 MVP</div>
+  <button type="button" id="back-to-repos" class="small" hidden>← リポジトリ一覧</button>
+  <div class="phase">プチGitHub（Issue・会議・PR・Project）</div>
 </header>
 
-<main>
+<!-- 最初の画面: リポジトリ一覧・作成 -->
+<section id="repos-view">
+  <div class="repos-head">
+    <h2>リポジトリ</h2>
+    <p class="hint">まずリポジトリ（入れ物）を作ってください。エージェントは選んだリポジトリの中だけを操作します。
+    Issue・会議・Pull Request・Projectボード・編成・予算はリポジトリごとに分かれます。</p>
+    <div class="note mono" id="repos-root">確認中…</div>
+  </div>
+  <div id="repo-list"></div>
+  <div class="repos-forms">
+    <form id="create-repo-form" class="panel">
+      <h2>新しいリポジトリを作る</h2>
+      <label>名前 <input id="new-repo-name" placeholder="例: my-app" required></label>
+      <label>説明（任意） <input id="new-repo-desc" placeholder="何を作るリポジトリか"></label>
+      <label>エージェントへのルール（任意・AGENTS.mdになります）
+        <textarea id="new-repo-rules" rows="3" placeholder="例: 日本語でコメントする。小さく作ってテストを書く。"></textarea></label>
+      <label class="check"><input type="checkbox" id="new-repo-git" checked> git init する</label>
+      <button type="submit">リポジトリを作って司令室へ</button>
+      <div class="hint" id="create-repo-error"></div>
+    </form>
+    <form id="import-repo-form" class="panel">
+      <h2>既存フォルダを取り込む</h2>
+      <p class="hint">すでにあるプロジェクトのフォルダを、そのままリポジトリとして登録します。中身は動かしません。</p>
+      <label>フォルダのパス <input id="import-repo-path" placeholder="例: /home/you/projects/my-app"></label>
+      <label>名前（任意） <input id="import-repo-name" placeholder="空ならフォルダ名"></label>
+      <button type="submit" class="small">取り込む</button>
+      <div class="hint" id="import-repo-error"></div>
+    </form>
+  </div>
+</section>
+
+<main id="room" hidden>
   <!-- 左: チーム編成 -->
   <section class="panel" id="team">
     <h2>チーム編成</h2>
@@ -28,15 +60,17 @@
       <label>モデルソース
         <select class="source">
           <option value="demo" selected>デモ（キー不要）</option>
+          <option value="anthropic">Anthropic（Claude・個人APIキー）</option>
+          <option value="openai">OpenAI（GPT・個人APIキー）</option>
+          <option value="gemini">Gemini（個人APIキー）</option>
+          <option value="compatible">OpenAI互換（個人APIキー）</option>
           <option value="local">ローカルAI（Ollama・無料）</option>
-          <option value="byok">BYOK（個人APIキー）</option>
           <option value="official" disabled>公式 Kovex AI（Phase 3）</option>
-          <option value="cloud" disabled>Cloud（Phase 3）</option>
         </select>
       </label>
-      <label>モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
-      <label>接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
-      <label>APIキー（BYOKのみ・保存しません）
+      <label class="field-model">モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
+      <label class="field-base">接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
+      <label class="field-key">APIキー（保存しません）
         <input class="key" type="password" autocomplete="off" placeholder="sk-..."></label>
     </div>
 
@@ -46,15 +80,38 @@
       <label>モデルソース
         <select class="source">
           <option value="demo" selected>デモ（キー不要）</option>
+          <option value="anthropic">Anthropic（Claude・個人APIキー）</option>
+          <option value="openai">OpenAI（GPT・個人APIキー）</option>
+          <option value="gemini">Gemini（個人APIキー）</option>
+          <option value="compatible">OpenAI互換（個人APIキー）</option>
           <option value="local">ローカルAI（Ollama・無料）</option>
-          <option value="byok">BYOK（個人APIキー）</option>
           <option value="official" disabled>公式 Kovex AI（Phase 3）</option>
-          <option value="cloud" disabled>Cloud（Phase 3）</option>
         </select>
       </label>
-      <label>モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
-      <label>接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
-      <label>APIキー（BYOKのみ・保存しません）
+      <label class="field-model">モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
+      <label class="field-base">接続先URL（任意） <input class="base" placeholder="OpenAI互換APIのURL"></label>
+      <label class="field-key">APIキー（保存しません）
+        <input class="key" type="password" autocomplete="off" placeholder="sk-..."></label>
+    </div>
+
+
+    <div class="agent" data-role="verifier">
+      <div class="agent-head"><span class="badge verify">検証</span>
+        <input class="name" value="ベリファイア" aria-label="名前"></div>
+      <label>モデルソース
+        <select class="source">
+          <option value="demo" selected>デモ（キー不要）</option>
+          <option value="anthropic">Anthropic（Claude・個人APIキー）</option>
+          <option value="openai">OpenAI（GPT・個人APIキー）</option>
+          <option value="gemini">Gemini（個人APIキー）</option>
+          <option value="compatible">OpenAI互換（個人APIキー）</option>
+          <option value="local">ローカルAI（Ollama・無料）</option>
+          <option value="official" disabled>公式 Kovex AI（Phase 3）</option>
+        </select>
+      </label>
+      <label class="field-model">モデル名 <input class="model" placeholder="例: qwen2.5-coder:7b"></label>
+      <label class="field-base">接続先URL（任意） <input class="base" placeholder="公式API以外を使う場合のみ"></label>
+      <label class="field-key">APIキー（保存しません）
         <input class="key" type="password" autocomplete="off" placeholder="sk-..."></label>
     </div>
 
@@ -63,11 +120,23 @@
 
   <!-- 中央: タイムライン -->
   <section class="panel" id="center">
-    <h2>司令室タイムライン</h2>
+    <h2>司令室</h2>
+    <div class="tabs">
+      <button type="button" id="tab-timeline" class="tab active">タイムライン</button>
+      <button type="button" id="tab-board" class="tab">Projectボード</button>
+    </div>
+    <div id="board" hidden>
+      <form id="issue-form">
+        <input id="issue-title" placeholder="新しいIssueのタイトル">
+        <button type="submit" class="small">起票する</button>
+      </form>
+      <div id="board-cols"></div>
+      <div id="board-detail"></div>
+    </div>
     <div id="timeline">
       <div class="msg system"><div class="meta">司令室</div>
         <div class="body">ようこそ。左でチームを編成して、下にタスクを書いてください。
-ファイルの書き込みは、必ずあなたの承認後に行います。</div></div>
+計画・実装・検証の3体が会議し、書き込み・検証実行・コミットは必ずあなたの承認後に行います。</div></div>
     </div>
     <div id="approval"></div>
     <form id="task-form">
@@ -85,12 +154,35 @@
     </label>
     <div class="note" id="usage">使用量（推定）: —</div>
 
-    <h3>作業フォルダ</h3>
+    <h3>リポジトリ</h3>
+    <div class="note" id="repo-name">—</div>
     <div class="note mono" id="workspace">確認中…</div>
-    <p class="hint">このフォルダの外には書き込めません。</p>
+    <p class="hint">エージェントはこのリポジトリの外には書き込めません。</p>
+    <label>説明 <input id="repo-desc" placeholder="何を作るリポジトリか"></label>
+    <label>エージェントへのルール（AGENTS.md）
+      <textarea id="repo-rules" rows="3" placeholder="例: 日本語でコメントする。小さく作ってテストを書く。"></textarea></label>
+    <button type="button" id="repo-save" class="small">リポジトリ設定を保存</button>
+    <div class="hint" id="repo-save-note"></div>
 
     <h3>変更ファイル</h3>
     <ul id="changed"><li class="hint">まだありません</li></ul>
+
+
+    <h3>検証コマンド</h3>
+    <label>コマンド（空なら自動判定）
+      <input id="verify-command" placeholder="例: go test ./..."></label>
+    <p class="hint">検証役が提案し、あなたの承認後にだけ実行します。</p>
+
+    <h3>Git</h3>
+    <div class="note" id="git-status">確認中…</div>
+    <pre id="git-diff" class="git-diff" hidden></pre>
+    <div class="git-actions">
+      <button type="button" id="git-refresh" class="small">差分を更新</button>
+      <button type="button" id="git-commit" class="small">コミット提案</button>
+      <button type="button" id="git-undo" class="small">直前のコミット取消</button>
+      <button type="button" id="git-discard" class="small">変更を破棄</button>
+    </div>
+    <p class="hint">コミット・取消・破棄はすべて承認カード制です。pushはしません。</p>
 
     <h3>料金</h3>
     <p class="hint">無料枠は広告なし。共通Proは月980円（予定）で、
